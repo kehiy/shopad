@@ -3,8 +3,8 @@ Full pipeline to extract 10x10 handwritten digit cells from scanned
 filled templates in folder `shopad_raw_scans/` and save normalized
 28x28 images to processed/{0..9}/.
 
-Drop-in script. Tune the constants (BORDER_PERCENT, MARGIN_PERCENT)
-if needed for your specific template.
+Drop-in script. Tune the constants below (BORDER_PIXELS,
+LEFT_CROP_PERCENT, ...) if needed for your specific template.
 """
 
 import cv2
@@ -18,25 +18,13 @@ OUT_DIR = "processed"
 GRID_TARGET = 1000               # warp grid to GRID_TARGET x GRID_TARGET
 EXPECTED_CELLS = 10
 BORDER_PIXELS = 6                # inner trim from each cell after slicing (removes thin grid line)
-LEFT_CROP_PERCENT = 0.16         # crop this fraction from left of cell to remove printed grades (tune 0.10-0.20)
+LEFT_CROP_PERCENT = 0.0          # crop this fraction from left of cell (only if a template prints text inside cells)
 MIN_GRID_DIM = 200               # ignore contours smaller than this
 # -------------------------------------
 
 os.makedirs(OUT_DIR, exist_ok=True)
 for lbl in range(10):
     os.makedirs(f"{OUT_DIR}/{lbl}", exist_ok=True)
-
-counters = {str(k): 1 for k in range(10)}
-
-def resize_max(image, max_size):
-    h, w = image.shape[:2]
-    if h > w:
-        new_h = max_size
-        new_w = int(w * (max_size / h))
-    else:
-        new_w = max_size
-        new_h = int(h * (max_size / w))
-    return cv2.resize(image, (new_w, new_h), interpolation=cv2.INTER_AREA)
 
 def sort_points_grid(pts, rows=11, cols=11):
     """Sort intersection points into a rows x cols grid. pts = Nx2 array."""
@@ -87,8 +75,6 @@ def find_grid_by_morphology(gray):
     vertical = cv2.erode(vertical, vert_kernel, iterations=1)
     vertical = cv2.dilate(vertical, vert_kernel, iterations=1)
 
-    grid_lines = cv2.bitwise_and(horizontal, vertical)
-
     inter = cv2.bitwise_and(horizontal, vertical)
 
     cnts, _ = cv2.findContours(inter, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
@@ -99,7 +85,7 @@ def find_grid_by_morphology(gray):
         cy = y + h//2
         pts.append((cx, cy))
     pts = np.array(pts, dtype=np.float32)
-    return pts, bw, grid_lines
+    return pts, bw, inter
 
 def four_point_transform(image, pts):
     """Warp image to rectangle based on 4 corner points (tl,tr,br,bl)."""
@@ -279,12 +265,12 @@ def normalize_and_center(cell_img, final_size=28, inner_size=20):
     return canvas
 
 def process_one_image(path):
-    global counters
+    """Extract all cells from one scan. Returns per-label counts of images written."""
     print("Processing:", path)
     img = cv2.imread(path)
     if img is None:
         print("Failed to read:", path)
-        return
+        return {}
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
@@ -303,7 +289,7 @@ def process_one_image(path):
 
     if page_cnt is None:
         print("Grid/page contour not found - skipping:", path)
-        return
+        return {}
 
     peri = cv2.arcLength(page_cnt, True)
     approx = cv2.approxPolyDP(page_cnt, 0.02 * peri, True)
@@ -314,44 +300,43 @@ def process_one_image(path):
     else:
         rect = cv2.minAreaRect(page_cnt)
         box = cv2.boxPoints(rect)
-        box = np.int0(box)
+        box = np.intp(box)
         warped = four_point_transform(img, box.astype(np.float32))
         warped_gray = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
 
-    warped_gray = resize_max(warped_gray, GRID_TARGET)
     warped_gray = cv2.resize(warped_gray, (GRID_TARGET, GRID_TARGET), interpolation=cv2.INTER_AREA)
 
     cells, coords = extract_cells_from_grid(warped_gray)
 
+    # Name outputs after the source scan and row so re-running is idempotent
+    # (same scan -> same filenames) and every image can be traced back.
+    stem = os.path.splitext(os.path.basename(path))[0]
+    written = {}
     for (cell_img, (r,c)) in zip(cells, coords):
-        h, w = cell_img.shape[:2]
-        if h > BORDER_PIXELS*2 and w > BORDER_PIXELS*2:
-            cell_trim = cell_img[BORDER_PIXELS:h-BORDER_PIXELS, BORDER_PIXELS:w-BORDER_PIXELS]
-        else:
-            cell_trim = cell_img
-
-        out_img = normalize_and_center(cell_trim, final_size=28, inner_size=20)
+        out_img = normalize_and_center(cell_img, final_size=28, inner_size=20)
 
         label = str(c)
-        count = counters[label]
-        filename = f"{OUT_DIR}/{label}/{count:06}.png"
+        filename = f"{OUT_DIR}/{label}/{stem}_r{r:02}.png"
         cv2.imwrite(filename, out_img)
-        counters[label] += 1
+        written[label] = written.get(label, 0) + 1
+    return written
 
 def main():
     paths = sorted(glob(os.path.join(RAW_DIR, "*.*")))
     if len(paths) == 0:
         print("No files found in", RAW_DIR)
         return
+    totals = {str(k): 0 for k in range(10)}
     for p in paths:
         try:
-            process_one_image(p)
+            for label, n in process_one_image(p).items():
+                totals[label] += n
         except Exception as e:
             print("Error processing", p, ":", e)
 
     print("Done. Totals:")
-    for k in sorted(counters.keys()):
-        print(k, counters[k]-1)
+    for k in sorted(totals.keys()):
+        print(k, totals[k])
 
 if __name__ == "__main__":
     main()
