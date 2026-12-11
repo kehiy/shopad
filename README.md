@@ -34,3 +34,5 @@ The pipeline omitted 82 cells on six sheets. Every sheet had a detected grid. A 
 Cite Kayhan Sepanta, *Shopad: handwritten Persian digits*, release v0.1, with the [versioned dataset URL](https://huggingface.co/datasets/kehiy/shopad/tree/v0.1). Machine-readable author, ORCID and release metadata are in [CITATION.cff](CITATION.cff). Include the revision when reporting an experiment. The code and dataset use the [MIT license](LICENSE). Report sample issues with the release, scan ID, row and label.
 
 The [data paper guide](docs/data-paper.md) lists the evidence available for a manuscript and the collection details still needed.
+
+For a citable snapshot, generate a DOI from the dataset settings after the release files are public. Use the credited creators for that version. A later release can credit additional contributors and receive a new version DOI. Include the issued DOI in the dataset card and citation file. [Hugging Face DOI instructions](https://huggingface.co/docs/hub/doi)

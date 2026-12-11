@@ -25,3 +25,7 @@ Have two reviewers independently read a reproducible sample of crops drawn acros
 Confirm how many people contributed and whether any completed multiple sheets. If a writer-to-sheet map exists, use it privately to measure writer overlap and report the result. Add a table of acquisition conditions and missing metadata. Keep signed permissions and personal identifiers outside the published dataset.
 
 For a reproducible submission, archive the validation code and exact dataset revision, record the software environment and cite the permanent identifier. [Hugging Face DOI guidance](https://huggingface.co/docs/hub/doi)
+
+## Reproduction record for v0.1
+
+The extraction code was run at Git revision `24f260f` with Python 3.12.3, OpenCV 4.13.0 and NumPy 2.2.6. Packaging used PyArrow 22.0.0 and huggingface_hub 0.34.4. The baseline uses raw grayscale pixel values with no augmentation, parameter search or random initialization.
