@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite the Shopad dataset and include the release used."
+type: dataset
+title: "Shopad: handwritten Persian digits"
+authors:
+  - family-names: Sepanta
+    given-names: Kayhan
+    orcid: "https://orcid.org/0009-0008-2343-7543"
+version: "v0.1"
+url: "https://huggingface.co/datasets/kehiy/shopad/tree/v0.1"
+repository-code: "https://github.com/kehiy/shopad"
+license: MIT

@@ -51,4 +51,4 @@ The tunable constants are at the top of `main.py`.
 
 - `glob("*.*")` picks up every file in the input folder. Non-images (e.g. PDFs) fail `cv2.imread` and show up as errors in the report.
 - Strokes are thin (often ~1px at 28x28) compared with MNIST, because pens are thin compared with the cell. Don't add a median blur back: it erases 1px strokes, which is how ۱ and ۶ used to disappear.
-- The README still contains a `[PLACE_HOLDER]` where the writers' attribution should go.
+- Use the release instructions in README.md and run validate_release.py before publishing.

@@ -88,7 +88,7 @@ Empty cells, and cells a contributor whited out with correction fluid, are left 
 
 ## Splits
 
-Splits are made **by sheet**: all images from one sheet are in the same split, so a model is tested on handwriting it has never seen. About {test_percent}% of sheets go to `test`. A sheet's split is decided by a hash of its `scan_id`, so it never moves between splits when new versions add more sheets.
+Splits are made **by sheet**: all images from one sheet are in the same split, so a test sheet never contributes training images. The release has no writer IDs. If someone completed multiple sheets, their handwriting could occur in both splits. About {test_percent}% of sheets go to `test`. A sheet's split is decided by a hash of its `scan_id`, so it never moves between splits when new versions add more sheets.
 
 | Split | Images | Sheets |
 |---|---|---|
@@ -100,6 +100,28 @@ Splits are made **by sheet**: all images from one sheet are in the same split, s
 | Label | Digit | Images |
 |---|---|---|
 {label_table}
+
+## Using Shopad
+
+Use the supplied training split for fitting. For model selection, group a validation subset by `scan_id` within training. Keep the test split for final evaluation. Report the release tag, accuracy and per-digit recall. The images represent isolated digits written on a prompted grid. Performance on strings of digits, documents or unconstrained handwriting requires separate evaluation.
+
+The column supplies the intended label. A misplaced digit, extra stroke or segmentation error can survive extraction. The record key is the combination of `scan_id`, `row` and `label`. Report suspected errors with this key and the release tag through the dataset's Community tab.
+
+## Citation
+
+Kayhan Sepanta. *Shopad: handwritten Persian digits*. Dataset, {version}. Hugging Face. [Versioned release](https://huggingface.co/datasets/{repo_id}/tree/{version}).
+
+Creator identifier: [Kayhan Sepanta on ORCID](https://orcid.org/0009-0008-2343-7543).
+
+```bibtex
+@misc{{shopad,
+  author = {{Sepanta, Kayhan}},
+  title = {{Shopad: handwritten Persian digits}},
+  publisher = {{Hugging Face}},
+  note = {{Dataset, release {version}}},
+  url = {{https://huggingface.co/datasets/{repo_id}/tree/{version}}}
+}}
+```
 
 ## License
 

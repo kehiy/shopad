@@ -2,8 +2,7 @@
 Package processed/{0..9}/*.png into a Hugging Face dataset folder
 (hf_dataset/): parquet files for train/test plus a README.md dataset card.
 
-Splits are by scan (= by writer) so no writer appears in both train and
-test. A scan's split comes from a hash of its id, so it never changes when
+Splits group all cells from a sheet together. A scan's split comes from a hash of its id, so it never changes when
 more scans are added later; new scans just land in one split or the other.
 
 Usage:
@@ -13,7 +12,6 @@ Usage:
 
 import argparse
 import hashlib
-import io
 import json
 import os
 import re
@@ -103,6 +101,7 @@ def build(version, repo_id):
     for split, records in splits.items():
         write_parquet(records, f"{OUT_DIR}/data/{split}-00000-of-00001.parquet")
     write_card(splits, f"{OUT_DIR}/README.md", version, repo_id)
+    shutil.copyfile("LICENSE", f"{OUT_DIR}/LICENSE")
     for split, records in splits.items():
         print(f"{split}: {len(records)} images from {len({r['scan_id'] for r in records})} scans")
     print(f"Wrote {OUT_DIR}/")
@@ -111,9 +110,13 @@ def push(repo_id, tag):
     from huggingface_hub import HfApi
     api = HfApi()
     api.create_repo(repo_id, repo_type="dataset", exist_ok=True)
-    api.upload_folder(folder_path=OUT_DIR, repo_id=repo_id, repo_type="dataset",
-                      commit_message=f"Release {tag}", delete_patterns=["data/*"])
-    api.create_tag(repo_id, tag=tag, repo_type="dataset")
+    refs = api.list_repo_refs(repo_id, repo_type="dataset")
+    if any(ref.name == tag for ref in refs.tags):
+        raise ValueError(f"Release tag {tag} already exists. Choose a new version.")
+    head = api.dataset_info(repo_id).sha
+    commit = api.upload_folder(folder_path=OUT_DIR, repo_id=repo_id, repo_type="dataset",
+                      parent_commit=head, commit_message=f"Release {tag}", delete_patterns=["data/*"])
+    api.create_tag(repo_id, tag=tag, revision=commit.oid, repo_type="dataset")
     print(f"Pushed https://huggingface.co/datasets/{repo_id} and tagged {tag}")
 
 def main():
@@ -121,8 +124,10 @@ def main():
     parser.add_argument("--push", metavar="USER/REPO", help="upload hf_dataset/ to this Hugging Face dataset repo")
     parser.add_argument("--tag", default="v0.1", help="version tag for the card and the upload (default v0.1)")
     args = parser.parse_args()
-    build(args.tag, args.push or "USER/REPO")
+    build(args.tag, args.push or "kehiy/shopad")
     if args.push:
+        from validate_release import validate
+        validate()
         push(args.push, args.tag)
 
 if __name__ == "__main__":
