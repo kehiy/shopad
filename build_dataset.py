@@ -21,6 +21,7 @@ from glob import glob
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+import yaml
 
 IN_DIR = "processed"
 OUT_DIR = "hf_dataset"
@@ -101,6 +102,11 @@ def build(version, repo_id):
     for split, records in splits.items():
         write_parquet(records, f"{OUT_DIR}/data/{split}-00000-of-00001.parquet")
     write_card(splits, f"{OUT_DIR}/README.md", version, repo_id)
+    with open("CITATION.cff", encoding="utf-8") as stream:
+        citation = yaml.safe_load(stream)
+    citation.update(version=version, url=f"https://huggingface.co/datasets/{repo_id}/tree/{version}")
+    with open(f"{OUT_DIR}/CITATION.cff", "w", encoding="utf-8") as stream:
+        yaml.safe_dump(citation, stream, sort_keys=False, allow_unicode=True)
     shutil.copyfile("LICENSE", f"{OUT_DIR}/LICENSE")
     for split, records in splits.items():
         print(f"{split}: {len(records)} images from {len({r['scan_id'] for r in records})} scans")
