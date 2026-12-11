@@ -10,3 +10,4 @@ version: "v0.1"
 url: "https://huggingface.co/datasets/kehiy/shopad/tree/v0.1"
 repository-code: "https://github.com/kehiy/shopad"
 license: MIT
+doi: "10.57967/hf/12368"

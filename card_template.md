@@ -109,7 +109,7 @@ The column supplies the intended label. A misplaced digit, extra stroke or segme
 
 ## Citation
 
-Kayhan Sepanta. *Shopad: handwritten Persian digits*. Dataset, {version}. Hugging Face. [Versioned release](https://huggingface.co/datasets/{repo_id}/tree/{version}).
+Kayhan Sepanta. *Shopad: handwritten Persian digits*. Dataset, {version}. Hugging Face. [Versioned release](https://huggingface.co/datasets/{repo_id}/tree/{version}).{doi_link}
 
 Creator identifier: [Kayhan Sepanta on ORCID](https://orcid.org/0009-0008-2343-7543).
 
@@ -119,7 +119,7 @@ Creator identifier: [Kayhan Sepanta on ORCID](https://orcid.org/0009-0008-2343-7
   title = {{Shopad: handwritten Persian digits}},
   publisher = {{Hugging Face}},
   note = {{Dataset, release {version}}},
-  url = {{https://huggingface.co/datasets/{repo_id}/tree/{version}}}
+{bib_doi}  url = {{https://huggingface.co/datasets/{repo_id}/tree/{version}}}
 }}
 ```
 
