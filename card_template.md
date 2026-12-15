@@ -107,6 +107,10 @@ Use the supplied training split for fitting. For model selection, group a valida
 
 The column supplies the intended label. A misplaced digit, extra stroke or segmentation error can survive extraction. The record key is the combination of `scan_id`, `row` and `label`. Report suspected errors with this key and the release tag through the dataset's Community tab.
 
+## Contributors and acknowledgments
+
+**Pouya Alizadeh** (Independent) contributed to the software, helped design the handwriting collection form, and helped validate the dataset. [ORCID](https://orcid.org/0009-0003-3593-1622) · [GitHub](https://github.com/ZigBalthazar) · [Hugging Face](https://huggingface.co/ZigBalthazar)
+
 ## Citation
 
 Kayhan Sepanta. *Shopad: handwritten Persian digits*. Dataset, {version}. Hugging Face. [Versioned release](https://huggingface.co/datasets/{repo_id}/tree/{version}).{doi_link}
